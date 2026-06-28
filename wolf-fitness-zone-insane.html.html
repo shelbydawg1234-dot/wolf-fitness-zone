@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wolf Fitness Zone</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--r:#C0392B;--r2:#E74C3C;--g:#0a0a0a;--c:#111;--s:#1a1a1a;--t:#888;--w:#f0f0f0}
+html{scroll-behavior:smooth}
+body{background:var(--g);color:var(--t);font-family:'Inter',sans-serif;overflow-x:hidden;cursor:none}
+
+/* CUSTOM CURSOR */
+#cur,#cur2{position:fixed;border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:transform .1s}
+#cur{width:10px;height:10px;background:var(--r);transition:width .2s,height .2s,background .2s}
+#cur2{width:36px;height:36px;border:1px solid rgba(192,57,43,.5);transition:all .12s ease}
+body:has(a:hover) #cur,body:has(button:hover) #cur{width:20px;height:20px;background:var(--r2);mix-blend-mode:difference}
+body:has(a:hover) #cur2,body:has(button:hover) #cur2{width:60px;height:60px;border-color:var(--r2)}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9000;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;transition:clip-path 1s cubic-bezier(.77,0,.18,1)}
+#loader.out{clip-path:inset(0 0 100% 0)!important}
+.l-split{display:flex;width:100%;height:100%;position:absolute}
+.l-half{flex:1;background:#0a0a0a;transition:transform .9s cubic-bezier(.77,0,.18,1)}
+.l-half.left{transform-origin:left}
+.l-half.right{transform-origin:right}
+#loader.out .l-half.left{transform:translateX(-100%)}
+#loader.out .l-half.right{transform:translateX(100%)}
+.l-content{position:relative;z-index:2;text-align:center}
+.l-wolf{font-size:6rem;animation:lw 1s ease-in-out infinite alternate}
+@keyframes lw{from{transform:scale(1) rotate(-5deg)}to{transform:scale(1.15) rotate(5deg)}}
+.l-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,8vw,5rem);letter-spacing:.2em;color:#fff;margin-top:.3rem}
+.l-title span{color:var(--r)}
+.l-bar{width:220px;height:2px;background:#222;border-radius:2px;margin:.8rem auto 0;overflow:hidden}
+.l-fill{height:100%;background:linear-gradient(90deg,var(--r),var(--r2));animation:lf 1.8s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes lf{from{width:0}to{width:100%}}
+.l-pct{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--r);letter-spacing:.3em;margin-top:.5rem}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:0 5vw;height:68px;display:flex;align-items:center;justify-content:space-between;transition:all .5s}
+nav.s{background:rgba(0,0,0,.9);backdrop-filter:blur(20px);border-bottom:1px solid rgba(192,57,43,.15)}
+.nlogo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.15em;color:#fff;opacity:0;transform:translateX(-30px);transition:all .6s .3s}
+.nlogo.v{opacity:1;transform:none}
+.nlogo em{color:var(--r);font-style:normal}
+nav ul{list-style:none;display:flex;gap:2rem}
+nav ul li{opacity:0;transform:translateY(-15px);transition:all .4s}
+nav ul li.v{opacity:1;transform:none}
+nav a{color:var(--t);text-decoration:none;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;position:relative;transition:color .25s}
+nav a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:var(--r);transition:width .3s}
+nav a:hover{color:#fff}
+nav a:hover::after{width:100%}
+.ncta{background:var(--r)!important;color:#fff!important;padding:.5rem 1.3rem;border-radius:2px;font-weight:700!important}
+.ncta::after{display:none!important}
+.ncta:hover{background:var(--r2)!important;transform:translateY(-2px);box-shadow:0 8px 25px rgba(192,57,43,.5)}
+
+/* HERO */
+.hero{min-height:100vh;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.35) saturate(1.2);transform:scale(1.08);animation:hzoom 12s ease-in-out infinite alternate}
+@keyframes hzoom{from{transform:scale(1.08)}to{transform:scale(1.18)}}
+.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,#0a0a0a 100%),radial-gradient(ellipse 60% 50% at 50% 80%,rgba(192,57,43,.35),transparent)}
+#particles{position:absolute;inset:0;z-index:1;pointer-events:none}
+
+/* SCANLINES */
+.scanlines{position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.07) 2px,rgba(0,0,0,.07) 4px);animation:scanMove 8s linear infinite}
+@keyframes scanMove{from{background-position:0 0}to{background-position:0 100px}}
+
+.hero-inner{position:relative;z-index:3}
+.h-badge{display:inline-flex;align-items:center;gap:.5rem;border:1px solid rgba(192,57,43,.6);color:var(--r);font-size:.65rem;letter-spacing:.35em;text-transform:uppercase;padding:.45rem 1.3rem;border-radius:20px;margin-bottom:1.5rem;opacity:0;animation:fu .7s 2s ease forwards;backdrop-filter:blur(8px);background:rgba(192,57,43,.08)}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(4.5rem,16vw,12rem);line-height:.82;letter-spacing:.04em;color:#fff;opacity:0;animation:fu .8s 2.2s ease forwards}
+.hero h1 .w{display:block;color:var(--r);text-shadow:0 0 120px rgba(192,57,43,.9),0 0 60px rgba(192,57,43,.6);animation:rp 3s 3s ease-in-out infinite alternate}
+@keyframes rp{from{text-shadow:0 0 60px rgba(192,57,43,.6)}to{text-shadow:0 0 150px rgba(192,57,43,1),0 0 300px rgba(192,57,43,.3)}}
+.hero-sub{font-family:'Bebas Neue',sans-serif;font-size:clamp(1rem,2.5vw,1.7rem);letter-spacing:.3em;color:rgba(255,255,255,.6);margin:.8rem 0 1.5rem;opacity:0;animation:fu .7s 2.4s ease forwards}
+.hero p{max-width:480px;margin:0 auto 2.5rem;font-size:.95rem;line-height:1.85;color:var(--t);opacity:0;animation:fu .7s 2.6s ease forwards}
+.hbtns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;opacity:0;animation:fu .7s 2.8s ease forwards}
+@keyframes fu{to{opacity:1;transform:none}}
+
+/* SCROLL HINT */
+.scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:.5rem;opacity:0;animation:fu .6s 3.2s ease forwards}
+.scroll-hint span{font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.3)}
+.scroll-mouse{width:22px;height:34px;border:1px solid rgba(255,255,255,.2);border-radius:12px;display:flex;justify-content:center;padding-top:6px}
+.scroll-dot{width:3px;height:6px;background:#fff;border-radius:2px;animation:scrollAnim 1.6s ease-in-out infinite}
+@keyframes scrollAnim{0%{transform:translateY(0);opacity:1}100%{transform:translateY(12px);opacity:0}}
+
+/* BTNS */
+.btn-p{background:var(--r);color:#fff;padding:.9rem 2.4rem;border:none;border-radius:3px;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.15em;cursor:pointer;text-decoration:none;position:relative;overflow:hidden;transition:transform .2s,box-shadow .3s;display:inline-block}
+.btn-p::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transition:left .45s}
+.btn-p:hover{transform:translateY(-4px);box-shadow:0 14px 40px rgba(192,57,43,.7)}
+.btn-p:hover::before{left:100%}
+.btn-o{background:transparent;color:#fff;padding:.9rem 2.4rem;border:1px solid rgba(255,255,255,.25);border-radius:3px;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.15em;cursor:pointer;text-decoration:none;transition:all .25s;display:inline-block;backdrop-filter:blur(4px)}
+.btn-o:hover{border-color:#fff;background:rgba(255,255,255,.07);transform:translateY(-4px)}
+
+/* STATS STRIP */
+.stats{display:flex;flex-wrap:wrap;justify-content:center;background:var(--r);padding:0}
+.stat{flex:1 1 180px;padding:2rem;text-align:center;border-right:1px solid rgba(255,255,255,.15);position:relative;overflow:hidden;transition:background .3s}
+.stat:last-child{border-right:none}
+.stat:hover{background:rgba(0,0,0,.2)}
+.stat::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.1),transparent 70%);opacity:0;transition:opacity .3s}
+.stat:hover::before{opacity:1}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:3.5rem;color:#fff;line-height:1;letter-spacing:.05em}
+.stat-label{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-top:.2rem}
+
+/* SECTION */
+section{padding:100px 5vw;position:relative}
+.sl{font-size:.65rem;letter-spacing:.38em;text-transform:uppercase;color:var(--r);margin-bottom:.5rem}
+.st{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5.5vw,4rem);color:#fff;letter-spacing:.06em;line-height:1;margin-bottom:.5rem}
+.div{width:0;height:3px;background:linear-gradient(90deg,var(--r),transparent);margin-bottom:2.5rem;transition:width 1.1s cubic-bezier(.4,0,.2,1)}
+.div.v{width:60px}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(50px);transition:opacity .8s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.4,0,.2,1)}
+.rv.v{opacity:1;transform:none}
+.rvl{opacity:0;transform:translateX(-60px);transition:opacity .8s,transform .8s}
+.rvl.v{opacity:1;transform:none}
+.rvr{opacity:0;transform:translateX(60px);transition:opacity .8s,transform .8s}
+.rvr.v{opacity:1;transform:none}
+.sg>*{opacity:0;transform:translateY(30px);transition:opacity .55s,transform .55s}
+.sg>*.v{opacity:1;transform:none}
+
+/* SPLIT SECTION */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:600px}
+.split-img{position:relative;overflow:hidden}
+.split-img img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.4,0,.2,1);filter:brightness(.7) saturate(1.3)}
+.split-img:hover img{transform:scale(1.06)}
+.split-img::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(192,57,43,.3),transparent)}
+.split-content{background:var(--c);display:flex;flex-direction:column;justify-content:center;padding:4rem}
+
+/* PHOTO GRID */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:300px 300px;gap:4px;margin-top:2rem}
+.pgrid-item{position:relative;overflow:hidden;cursor:pointer}
+.pgrid-item:first-child{grid-column:span 2;grid-row:span 2}
+.pgrid-item img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.4,0,.2,1),filter .5s}
+.pgrid-item:hover img{transform:scale(1.1);filter:brightness(.6) saturate(1.5)}
+.pgrid-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7),transparent);opacity:0;transition:opacity .4s;display:flex;align-items:flex-end;padding:1.5rem}
+.pgrid-item:hover .pgrid-overlay{opacity:1}
+.pgrid-label{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.1em;color:#fff}
+
+/* PLANS */
+#membership{background:var(--c)}
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem}
+.plan{background:var(--s);border:1px solid rgba(255,255,255,.05);border-radius:6px;padding:2.2rem 1.8rem;position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.22,.68,0,1.2),box-shadow .4s,border-color .3s}
+.plan::before{content:'';position:absolute;top:0;left:-100%;width:200%;height:100%;background:linear-gradient(105deg,transparent 40%,rgba(192,57,43,.08) 50%,transparent 60%);transition:left .6s ease}
+.plan:hover{transform:translateY(-10px) scale(1.01);box-shadow:0 30px 60px rgba(0,0,0,.6);border-color:rgba(192,57,43,.4)}
+.plan:hover::before{left:100%}
+.plan.feat{border-color:var(--r);background:linear-gradient(145deg,#1a0808,var(--s))}
+.plan.feat::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--r),var(--r2),var(--r))}
+.pbadge{position:absolute;top:1rem;right:1rem;background:var(--r);color:#fff;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;padding:.22rem .6rem;border-radius:2px;animation:bp 2s ease-in-out infinite}
+@keyframes bp{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.4)}50%{box-shadow:0 0 0 8px rgba(192,57,43,0)}}
+.pname{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.12em;color:#fff;margin-bottom:.3rem}
+.pprice{font-family:'Bebas Neue',sans-serif;font-size:3.2rem;color:var(--r);line-height:1;margin-bottom:.3rem}
+.pprice sub{font-size:1rem;color:var(--t)}
+.pdesc{font-size:.78rem;color:var(--t);margin-bottom:1.4rem;line-height:1.65}
+.pfeats{list-style:none;display:flex;flex-direction:column;gap:.55rem}
+.pfeats li{font-size:.82rem;color:var(--t);display:flex;align-items:center;gap:.6rem;transition:color .2s}
+.plan:hover .pfeats li{color:#ccc}
+.pfeats li::before{content:'→';color:var(--r);flex-shrink:0;transition:transform .2s}
+.plan:hover .pfeats li::before{transform:translateX(4px)}
+.pfeats li.no::before{content:'×';color:#333}
+.pfeats li.no{color:#333!important}
+
+/* PROGRAMS */
+#programs{background:var(--g)}
+.progs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem}
+.prog{position:relative;border-radius:6px;overflow:hidden;cursor:pointer;height:260px}
+.prog img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.4,0,.2,1),filter .5s}
+.prog:hover img{transform:scale(1.12);filter:brightness(.5) saturate(1.5)}
+.prog-over{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85) 40%,transparent);padding:1.5rem;display:flex;flex-direction:column;justify-content:flex-end;transition:background .4s}
+.prog:hover .prog-over{background:linear-gradient(to top,rgba(192,57,43,.7) 40%,rgba(0,0,0,.3))}
+.prog-icon{font-size:2rem;margin-bottom:.5rem;transform:translateY(5px);transition:transform .4s}
+.prog:hover .prog-icon{transform:translateY(0) scale(1.2)}
+.prog-name{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.08em;color:#fff}
+.prog-tag{display:inline-block;background:rgba(192,57,43,.8);color:#fff;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;padding:.18rem .55rem;border-radius:2px;margin-top:.4rem}
+.prog-desc{font-size:.78rem;color:rgba(255,255,255,.7);line-height:1.6;max-height:0;overflow:hidden;transition:max-height .4s,margin .4s}
+.prog:hover .prog-desc{max-height:80px;margin-top:.5rem}
+
+/* TRAINERS */
+#trainers{background:var(--c)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.5rem}
+.tcard{background:var(--s);border-radius:6px;overflow:hidden;position:relative;transition:transform .4s cubic-bezier(.22,.68,0,1.2),box-shadow .4s}
+.tcard:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.tcard-img{height:240px;overflow:hidden;position:relative}
+.tcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s,filter .5s}
+.tcard:hover .tcard-img img{transform:scale(1.1);filter:saturate(1.3)}
+.tcard-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--s) 0%,transparent 50%);opacity:.8}
+.tcard-body{padding:1.4rem}
+.tname{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.1em;color:#fff;margin-bottom:.2rem}
+.trole{font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--r);margin-bottom:.6rem}
+.tbio{font-size:.78rem;line-height:1.65;color:var(--t)}
+
+/* PARALLAX BANNER */
+.pbanner{position:relative;height:500px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pbanner-img{position:absolute;inset:-20%;width:120%;height:140%;object-fit:cover;filter:brightness(.3) saturate(1.5);transition:transform .1s linear}
+.pbanner::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(192,57,43,.3),transparent 70%)}
+.pbanner-inner{position:relative;z-index:2;text-align:center;padding:2rem}
+.pbanner h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,7vw,5.5rem);color:#fff;letter-spacing:.1em;line-height:1.1;text-shadow:0 0 60px rgba(192,57,43,.5)}
+.pbanner h2 span{color:var(--r)}
+.pbanner p{color:rgba(255,255,255,.6);font-size:1rem;margin:1rem auto 2rem;max-width:500px;line-height:1.7}
+
+/* SCHEDULE */
+#schedule{background:var(--g)}
+.stbl-wrap{overflow-x:auto;margin-top:1rem}
+.stbl{width:100%;border-collapse:collapse;font-size:.88rem;min-width:580px}
+.stbl thead tr{border-bottom:1px solid rgba(192,57,43,.5)}
+.stbl th{font-family:'Bebas Neue',sans-serif;font-size:.9rem;letter-spacing:.18em;color:var(--r);padding:.8rem 1rem;text-align:left}
+.stbl td{padding:.85rem 1rem;color:var(--t);border-bottom:1px solid rgba(255,255,255,.04);transition:all .3s}
+.stbl tr{transition:background .25s}
+.stbl tr:hover td{background:rgba(192,57,43,.07);color:#fff;padding-left:1.4rem}
+.stbl .cn{color:#fff;font-weight:600}
+.lb{display:inline-block;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;padding:.15rem .5rem;border-radius:2px}
+.lb.b{background:rgba(39,174,96,.12);color:#27AE60}
+.lb.i{background:rgba(243,156,18,.12);color:#F39C12}
+.lb.a{background:rgba(192,57,43,.12);color:var(--r)}
+
+/* FOOTER */
+footer{background:#000;padding:4rem 5vw 2rem;position:relative;overflow:hidden}
+footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--r),transparent)}
+.fgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+.flogo{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:.15em;color:#fff;margin-bottom:.5rem}
+.flogo em{color:var(--r);font-style:normal}
+.fdesc{font-size:.82rem;line-height:1.7;color:var(--t);max-width:300px}
+.ftitle{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.15em;color:#fff;margin-bottom:1rem}
+.flinks{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.flinks li a{color:var(--t);text-decoration:none;font-size:.82rem;transition:color .2s,padding-left .2s}
+.flinks li a:hover{color:var(--r);padding-left:6px}
+.fcopy{text-align:center;font-size:.72rem;color:#333;border-top:1px solid rgba(255,255,255,.05);padding-top:1.5rem}
+
+.rsep{height:1px;background:linear-gradient(90deg,transparent,rgba(192,57,43,.3),transparent)}
+
+@media(max-width:900px){.split{grid-template-columns:1fr}.split-img{height:350px}.fgrid{grid-template-columns:1fr 1fr}.pgrid{grid-template-columns:1fr 1fr}.pgrid-item:first-child{grid-column:span 2;grid-row:span 1}}
+@media(max-width:680px){nav ul{display:none}.fgrid{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr}.pgrid-item:first-child{grid-column:span 1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="l-split"><div class="l-half left"></div><div class="l-half right"></div></div>
+  <div class="l-content">
+    <div class="l-wolf">🐺</div>
+    <div class="l-title">WOLF <span>FITNESS</span></div>
+    <div class="l-bar"><div class="l-fill"></div></div>
+    <div class="l-pct" id="lpct">0%</div>
+  </div>
+</div>
+
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nlogo" id="nlogo"><em>Wolf</em> Fitness Zone</div>
+  <ul id="nul">
+    <li><a href="#about">About</a></li>
+    <li><a href="#membership">Plans</a></li>
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#trainers">Trainers</a></li>
+    <li><a href="#schedule">Schedule</a></li>
+    <li><a href="#membership" class="nav-cta ncta">Join Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1600&q=80" alt="Gym" />
+  </div>
+  <div class="scanlines"></div>
+  <div class="hero-inner">
+    <div class="h-badge">🐺 Unleash Your Inner Beast</div>
+    <h1><span class="w">WOLF</span>FITNESS ZONE</h1>
+    <div class="hero-sub">Train Hard · Stay Hungry · Run with the Pack</div>
+    <p>Elite training. Expert coaches. A pack mentality that breaks limits and builds legends.</p>
+    <div class="hbtns">
+      <a href="#membership" class="btn-p">Join the Pack</a>
+      <a href="#programs" class="btn-o">Explore Programs</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-mouse"><div class="scroll-dot"></div></div>
+    <span>Scroll Down</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats sg">
+  <div class="stat"><div class="stat-num" data-target="500">0</div><div class="stat-label">Active Members</div></div>
+  <div class="stat"><div class="stat-num" data-target="12">0</div><div class="stat-label">Expert Trainers</div></div>
+  <div class="stat"><div class="stat-num" data-target="20">0</div><div class="stat-label">Programs</div></div>
+  <div class="stat"><div class="stat-num" data-target="5">0</div><div class="stat-label">Years Running</div></div>
+</div>
+
+<!-- ABOUT SPLIT -->
+<section id="about" style="padding:0">
+  <div class="split">
+    <div class="split-img rvl">
+      <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=900&q=80" alt="Training" />
+    </div>
+    <div class="split-content rvr">
+      <div class="sl">Our Philosophy</div>
+      <div class="st">Built for the Alpha Mentality</div>
+      <div class="div"></div>
+      <p style="font-size:.95rem;line-height:1.9;color:var(--t);margin-bottom:1.5rem">Wolf Fitness Zone isn't just a gym — it's a transformation hub. We believe that true fitness is forged through discipline, community, and relentless pursuit of excellence. Every rep, every drop of sweat brings you closer to the best version of yourself.</p>
+      <p style="font-size:.95rem;line-height:1.9;color:var(--t);margin-bottom:2rem">Our state-of-the-art facility, certified coaches, and science-backed programs ensure you have everything you need to dominate your goals.</p>
+      <a href="#membership" class="btn-p" style="display:inline-block">Start Your Journey</a>
+    </div>
+  </div>
+</section>
+
+<!-- PHOTO GRID -->
+<section style="padding:80px 5vw;background:var(--c)">
+  <div class="rv"><div class="sl">The Zone</div></div>
+  <div class="rv"><div class="st">Inside Wolf Fitness</div></div>
+  <div class="div rv"></div>
+  <div class="pgrid rv">
+    <div class="pgrid-item">
+      <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=80" alt="Gym floor" />
+      <div class="pgrid-overlay"><span class="pgrid-label">Main Training Floor</span></div>
+    </div>
+    <div class="pgrid-item">
+      <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=600&q=80" alt="Weights" />
+      <div class="pgrid-overlay"><span class="pgrid-label">Free Weights Zone</span></div>
+    </div>
+    <div class="pgrid-item">
+      <img src="https://images.unsplash.com/photo-1550345332-09e3ac987658?w=600&q=80" alt="Cardio" />
+      <div class="pgrid-overlay"><span class="pgrid-label">Cardio Deck</span></div>
+    </div>
+    <div class="pgrid-item">
+      <img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=600&q=80" alt="Boxing" />
+      <div class="pgrid-overlay"><span class="pgrid-label">Combat Room</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="rsep"></div>
+
+<!-- MEMBERSHIP -->
+<section id="membership">
+  <div class="rv"><div class="sl">Pricing</div></div>
+  <div class="rv"><div class="st">Membership Plans</div></div>
+  <div class="div rv"></div>
+  <div class="plans sg">
+    <div class="plan">
+      <div class="pname">Wolf Pup</div>
+      <div class="pprice">3,500<sub> /mo</sub></div>
+      <div class="pdesc">Perfect starting point for those entering the pack.</div>
+      <ul class="pfeats">
+        <li>Gym Access (Off-Peak)</li>
+        <li>Locker Room</li>
+        <li>Group Classes (2/wk)</li>
+        <li class="no">Personal Trainer</li>
+        <li class="no">Nutrition Plan</li>
+      </ul>
+    </div>
+    <div class="plan feat">
+      <div class="pbadge">Most Popular</div>
+      <div class="pname">Alpha Wolf</div>
+      <div class="pprice">6,500<sub> /mo</sub></div>
+      <div class="pdesc">Full access for those serious about transformation.</div>
+      <ul class="pfeats">
+        <li>Unlimited Gym Access</li>
+        <li>Locker + Sauna</li>
+        <li>All Group Classes</li>
+        <li>2 PT Sessions / Month</li>
+        <li>Nutrition Guidance</li>
+      </ul>
+    </div>
+    <div class="plan">
+      <div class="pname">Pack Leader</div>
+      <div class="pprice">10,000<sub> /mo</sub></div>
+      <div class="pdesc">Ultimate experience for elite athletes and peak performers.</div>
+      <ul class="pfeats">
+        <li>24/7 Access</li>
+        <li>All Facilities</li>
+        <li>Unlimited Classes</li>
+        <li>8 PT Sessions / Month</li>
+        <li>Custom Diet Plan</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="rsep"></div>
+
+<!-- PROGRAMS -->
+<section id="programs">
+  <div class="rv"><div class="sl">Training</div></div>
+  <div class="rv"><div class="st">Programs</div></div>
+  <div class="div rv"></div>
+  <div class="progs sg">
+    <div class="prog">
+      <img src="https://images.unsplash.com/photo-1534367507873-d2d7e24c797f?w=700&q=80" alt="Strength" />
+      <div class="prog-over">
+        <div class="prog-icon">🏋️</div>
+        <div class="prog-name">Strength & Power</div>
+        <span class="prog-tag">All Levels</span>
+        <div class="prog-desc">Heavy compound lifts and progressive overload to build raw strength and muscle mass.</div>
+      </div>
+    </div>
+    <div class="prog">
+      <img src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=700&q=80" alt="HIIT" />
+      <div class="prog-over">
+        <div class="prog-icon">🔥</div>
+        <div class="prog-name">Wolf HIIT</div>
+        <span class="prog-tag">Intermediate</span>
+        <div class="prog-desc">High-intensity intervals that torch fat and skyrocket your cardiovascular capacity.</div>
+      </div>
+    </div>
+    <div class="prog">
+      <img src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=700&q=80" alt="Combat" />
+      <div class="prog-over">
+        <div class="prog-icon">🥊</div>
+        <div class="prog-name">Combat Conditioning</div>
+        <span class="prog-tag">All Levels</span>
+        <div class="prog-desc">Boxing-inspired classes that build endurance, agility, and mental toughness.</div>
+      </div>
+    </div>
+    <div class="prog">
+      <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=700&q=80" alt="Mobility" />
+      <div class="prog-over">
+        <div class="prog-icon">🧘</div>
+        <div class="prog-name">Mobility & Recovery</div>
+        <span class="prog-tag">Beginner</span>
+        <div class="prog-desc">Targeted stretching and mobility work to keep you injury-free and moving well.</div>
+      </div>
+    </div>
+    <div class="prog">
+      <img src="https://images.unsplash.com/photo-1571008887538-b36bb32f4571?w=700&q=80" alt="Endurance" />
+      <div class="prog-over">
+        <div class="prog-icon">🏃</div>
+        <div class="prog-name">Endurance Pack</div>
+        <span class="prog-tag">Intermediate</span>
+        <div class="prog-desc">Running, rowing, and cardio programming to build your aerobic base.</div>
+      </div>
+    </div>
+    <div class="prog">
+      <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=700&q=80" alt="Athletic" />
+      <div class="prog-over">
+        <div class="prog-icon">⚡</div>
+        <div class="prog-name">Athletic Performance</div>
+        <span class="prog-tag">Advanced</span>
+        <div class="prog-desc">Sport-specific training for athletes who want to dominate their field.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARALLAX BANNER -->
+<div class="pbanner" id="pbanner">
+  <img class="pbanner-img" id="pimg" src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=1600&q=80" alt="Motivation" />
+  <div class="pbanner-inner rv">
+    <h2>ARE YOU READY TO<br><span>JOIN THE PACK?</span></h2>
+    <p>Over 500 members have already transformed their bodies and minds at Wolf Fitness Zone. Your chapter starts now.</p>
+    <a href="#membership" class="btn-p">Claim Your Spot</a>
+  </div>
+</div>
+
+<!-- TRAINERS -->
+<section id="trainers">
+  <div class="rv"><div class="sl">Expert Coaches</div></div>
+  <div class="rv"><div class="st">The Pack</div></div>
+  <div class="div rv"></div>
+  <div class="tgrid sg">
+    <div class="tcard">
+      <div class="tcard-img">
+        <img src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=500&q=80" alt="Trainer" />
+      </div>
+      <div class="tcard-body">
+        <div class="tname">Raza Khan</div>
+        <div class="trole">Head Coach · Strength</div>
+        <div class="tbio">10+ years in powerlifting. National-level athlete and certified NSCA coach.</div>
+      </div>
+    </div>
+    <div class="tcard">
+      <div class="tcard-img">
+        <img src="https://images.unsplash.com/photo-1594737625785-a6cbdabd333c?w=500&q=80" alt="Trainer" />
+      </div>
+      <div class="tcard-body">
+        <div class="tname">Sara Ahmed</div>
+        <div class="trole">HIIT & Conditioning</div>
+        <div class="tbio">Former national sprinter. Specializes in fat loss and high-intensity conditioning.</div>
+      </div>
+    </div>
+    <div class="tcard">
+      <div class="tcard-img">
+        <img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=500&q=80" alt="Trainer" />
+      </div>
+      <div class="tcard-body">
+        <div class="tname">Usman Malik</div>
+        <div class="trole">Combat Coach</div>
+        <div class="tbio">Amateur boxing champion with 7 years of coaching. High-energy, results-driven sessions.</div>
+      </div>
+    </div>
+    <div class="tcard">
+      <div class="tcard-img">
+        <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=500&q=80" alt="Trainer" />
+      </div>
+      <div class="tcard-body">
+        <div class="tname">Aisha Tariq</div>
+        <div class="trole">Mobility & Recovery</div>
+        <div class="tbio">Yoga & physiotherapy certified. Keeps athletes moving well and injury-free.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rsep"></div>
+
+<!-- SCHEDULE -->
+<section id="schedule">
+  <div class="rv"><div class="sl">Weekly</div></div>
+  <div class="rv"><div class="st">Class Schedule</div></div>
+  <div class="div rv"></div>
+  <div class="stbl-wrap rv">
+    <table class="stbl">
+      <thead><tr><th>Class</th><th>Trainer</th><th>Days</th><th>Time</th><th>Level</th></tr></thead>
+      <tbody>
+        <tr><td class="cn">Strength & Power</td><td>Raza Khan</td><td>Mon · Wed · Fri</td><td>6:00 AM</td><td><span class="lb i">Intermediate</span></td></tr>
+        <tr><td class="cn">Wolf HIIT</td><td>Sara Ahmed</td><td>Tue · Thu · Sat</td><td>7:00 AM</td><td><span class="lb i">Intermediate</span></td></tr>
+        <tr><td class="cn">Combat Conditioning</td><td>Usman Malik</td><td>Mon · Wed · Fri</td><td>5:30 PM</td><td><span class="lb b">Beginner</span></td></tr>
+        <tr><td class="cn">Athletic Performance</td><td>Raza Khan</td><td>Tue · Thu</td><td>6:30 PM</td><td><span class="lb a">Advanced</span></td></tr>
+        <tr><td class="cn">Endurance Pack</td><td>Sara Ahmed</td><td>Mon · Wed · Sat</td><td>8:00 AM</td><td><span class="lb b">Beginner</span></td></tr>
+        <tr><td class="cn">Mobility & Recovery</td><td>Aisha Tariq</td><td>Daily</td><td>7:00 PM</td><td><span class="lb b">Beginner</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fgrid">
+    <div>
+      <div class="flogo rv"><em>Wolf</em> Fitness Zone</div>
+      <div class="fdesc rv">Built for those who refuse to settle. Train with the pack, grow beyond limits, and become the alpha version of yourself.</div>
+    </div>
+    <div>
+      <div class="ftitle rv">Quick Links</div>
+      <ul class="flinks rv">
+        <li><a href="#membership">Membership Plans</a></li>
+        <li><a href="#programs">Programs</a></li>
+        <li><a href="#trainers">Our Trainers</a></li>
+        <li><a href="#schedule">Class Schedule</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ftitle rv">Contact</div>
+      <ul class="flinks rv">
+        <li><a href="#">📍 Main Blvd, Block C</a></li>
+        <li><a href="#">📞 0300-WOLF-FIT</a></li>
+        <li><a href="#">📱 @wolffitzone</a></li>
+        <li><a href="#">🕐 5 AM – 11 PM Daily</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="fcopy">© 2024 Wolf Fitness Zone. All rights reserved. 🐺 Unleash Your Beast.</div>
+</footer>
+
+<script>
+/* CURSOR */
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function animCur(){cx+=(mx-cx)*.15;cy+=(my-cy)*.15;cur2.style.left=cx+'px';cur2.style.top=cy+'px';requestAnimationFrame(animCur)})();
+
+/* LOADER counter */
+let pct=0;
+const pctEl=document.getElementById('lpct');
+const tick=setInterval(()=>{pct+=Math.random()*12;if(pct>=100){pct=100;pctEl.textContent='100%';clearInterval(tick)}else{pctEl.textContent=Math.floor(pct)+'%'}},80);
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('out');
+    setTimeout(()=>{document.getElementById('loader').style.display='none'},1000);
+    document.getElementById('nlogo').classList.add('v');
+    document.querySelectorAll('#nul li').forEach((li,i)=>setTimeout(()=>li.classList.add('v'),i*80+300));
+  },2000);
+});
+
+/* NAV */
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('s',scrollY>50);
+},{passive:true});
+
+/* SCROLL REVEAL */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('v');
+      if(e.target.classList.contains('sg'))
+        e.target.querySelectorAll(':scope>*').forEach((c,i)=>setTimeout(()=>c.classList.add('v'),i*120));
+    }
+  });
+},{threshold:.1});
+document.querySelectorAll('.rv,.rvl,.rvr,.div,.sg').forEach(el=>obs.observe(el));
+
+/* COUNTER ANIMATION */
+const cobs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('[data-target]').forEach(el=>{
+        const target=+el.dataset.target,dur=1800;
+        let start=null;
+        function step(ts){
+          if(!start)start=ts;
+          const p=Math.min((ts-start)/dur,1);
+          const ease=1-Math.pow(1-p,3);
+          el.textContent=Math.floor(ease*target)+(p<1?'':'+');
+          if(p<1)requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+      cobs.unobserve(e.target);
+    }
+  });
+},{threshold:.3});
+document.querySelectorAll('.stats').forEach(el=>cobs.observe(el));
+
+/* PARALLAX */
+const pimg=document.getElementById('pimg');
+window.addEventListener('scroll',()=>{
+  const b=document.getElementById('pbanner').getBoundingClientRect();
+  if(b.bottom>0&&b.top<innerHeight){
+    const p=(b.top/innerHeight)*.3;
+    pimg.style.transform=`translateY(${p*100}px) scale(1.2)`;
+  }
+},{passive:true});
+
+/* PARTICLES */
+const canvas=document.getElementById('particles');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}
+resize();window.addEventListener('resize',resize);
+const pts=Array.from({length:60},mp);
+function mp(){return{x:Math.random()*W,y:H+20,vx:(Math.random()-.5)*.6,vy:-(0.3+Math.random()*1.1),r:.8+Math.random()*2.5,a:0.08+Math.random()*.4,life:0,max:80+Math.random()*140}}
+(function loop(){
+  ctx.clearRect(0,0,W,H);
+  for(const p of pts){
+    p.life++;p.x+=p.vx+Math.sin(p.life*.04)*.3;p.y+=p.vy;
+    const a=p.a*Math.sin(Math.PI*p.life/p.max);
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(192,57,43,${a})`;ctx.fill();
+    if(p.life>=p.max||p.y<-10)Object.assign(p,mp(),{x:Math.random()*W});
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
